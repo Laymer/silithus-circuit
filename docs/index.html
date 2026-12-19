@@ -7,6 +7,7 @@
     <title>Silithus • Quest route to 60</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="hyjal.css?v=1" />
+    <link rel="stylesheet" href="game.css?v=1" />
   </head>
   <body>
     <main>
@@ -44,6 +45,113 @@
         <div class="stat"><strong id="time"></strong><small id="etaLabel">Grind ETA</small></div>
         <button id="edit" onclick="openStats()">Update status</button>
       </section>
+      <section class="gameStrip" id="gameStrip" aria-label="World of Warcraft connection">
+        <span class="gameDot" aria-hidden="true"></span>
+        <div>
+          <strong id="gameStatus">Game sync</strong
+          ><span id="gameDetail">Connect your PC to track quests and XP.</span>
+        </div>
+        <button type="button" id="gameOpen" onclick="GameSync.open()">Connect WoW</button>
+      </section>
+      <dialog id="gameDialog" aria-labelledby="gameDialogTitle">
+        <div class="gameHeading">
+          <h2 id="gameDialogTitle">Game sync</h2>
+          <button class="plain" id="closeGame" aria-label="Close game sync" onclick="GameSync.close()">
+            ✕
+          </button>
+        </div>
+        <div class="gameInfo" role="status">
+          <strong id="gameState">Connect your PC</strong>
+          <div id="gameMessage"></div>
+        </div>
+        <div id="gamePreview" hidden>
+          <strong id="gameWho"></strong>
+          <p id="gameStats"></p>
+          <p>
+            Confirm this character once. Newer records update your XP and tracked quests automatically.
+            Your route position and pace stay as you set them.
+          </p>
+          <button id="gameBind" class="go" onclick="GameSync.bind()">Sync this character</button>
+        </div>
+        <div id="gameControls" hidden>
+          <button id="gameResume" class="go" onclick="GameSync.resume()" hidden>
+            Allow reading again
+          </button>
+          <button id="gameCheck" onclick="GameSync.check()">Check now</button>
+          <button id="gameForget" onclick="GameSync.forget()">Forget file</button>
+        </div>
+        <section id="gameTasks" hidden>
+          <h3>Objective counts</h3>
+          <div id="gameTaskList"></div>
+        </section>
+        <div id="gameUnsupported" hidden>
+          <p>
+            Open the guide in desktop Chrome or Edge on the PC running WoW. A phone can display updates
+            through the private synced guide.
+          </p>
+        </div>
+        <details id="gameSteps" open>
+          <summary>Set up on your gaming PC</summary>
+          <ol>
+            <li>
+              <b>Install HyjalProgress.</b> Close WoW. Extract the addon folder into
+              <code>_forever_\Interface\AddOns</code>. Enable it on the character screen. It works
+              independently of RestedXP.
+              <a class="gameDownload" href="HyjalProgress.zip" download>↓ Download HyjalProgress.zip</a>
+            </li>
+            <li>
+              <b>Log in to your Alliance character.</b> At level 58–60, type <code>/hyjalsync</code> in
+              WoW. Wait for the first update.
+            </li>
+            <li>
+              <b>Choose the live log below.</b> Select <code>_forever_\Logs\General.log</code> and
+              confirm your character. Keep the PC guide open during play. Allow read access on future
+              visits if the browser offers it.
+            </li>
+          </ol>
+        </details>
+        <div id="gamePicker">
+          <button class="go" id="chooseLive" onclick="GameSync.pick('log')">Choose General.log</button>
+          <button id="chooseSave" onclick="GameSync.pick('save')">Use saved file</button>
+        </div>
+        <p class="gameHint" id="gamePolicy">
+          This GitHub Pages view saves progress in this browser. For automatic iPhone updates, connect
+          the file in your private synced guide on the PC instead.
+        </p>
+        <details>
+          <summary>Privacy, update timing and fallback</summary>
+          <p>
+            The browser needs read access to one file. It scans the tail locally for this addon’s
+            records. Other log content, your name and realm, file handle and path stay on this PC.
+            Choose <b>Forget file</b> to stop watching, then revoke access in your browser’s site
+            permissions if desired.
+          </p>
+          <p>
+            Changed records are grouped over about 20 seconds. WoW’s log buffer and background browser
+            tabs can delay updates. Focus the PC tab to catch up. If the file rotates and reading stops,
+            select it again. The addon adds about 100 KB per live update to flush the log.
+          </p>
+          <p>
+            For a smaller file with only progress records, the optional Windows helper in the ZIP writes
+            <code>%USERPROFILE%\SilithusCircuit\HyjalProgress.log</code>. Run it while playing, then
+            select that file with <b>Choose General.log</b>.
+          </p>
+          <p>
+            For quiet mode, enter <code>/hyjalsync quiet</code>, then <code>/reload</code>. Choose
+            <b>Use saved file</b> and select
+            <code
+              >_forever_\WTF\Account\&lt;account&gt;\&lt;realm&gt;\&lt;character&gt;\SavedVariables\HyjalProgress.lua</code
+            >. That file refreshes at UI reload, logout or exit. To return to live updates use
+            <code>/hyjalsync live</code> and reconnect the log.
+          </p>
+          <p>
+            The guide ignores older records and drops in XP. If your manual XP is too high, correct it
+            once in Update status. Missing objective counters mean the game did not provide a usable
+            number.
+          </p>
+        </details>
+      </dialog>
+
       <div id="warn" role="status" hidden></div>
       <dialog id="stats">
         <form id="update">
@@ -52,7 +160,8 @@
             <button type="button" class="plain" aria-label="Close" onclick="closeStats()">✕</button>
           </div>
           <p class="hint">
-            Enter the values on your current XP bar. Completing a stop updates the route only.
+            With Game sync connected, your XP bar updates automatically. Use these fields for manual
+            corrections and pace changes.
           </p>
           <div class="inputs">
             <label
@@ -103,12 +212,13 @@
           >
           <div id="preview"></div>
           <p id="questNote" class="sub" hidden>
-            Use your actual XP bar after turn-ins. The route ETA divides XP left by your overall hourly
-            pace, including quests, combat and travel. The initial 70,000 XP/h is a planning assumption.
+            Game sync reads your actual XP after turn-ins. The route ETA divides XP left by your overall
+            hourly pace, including quests, combat and travel. The initial 70,000 XP/h is a planning
+            assumption.
           </p>
           <p id="grindNote" class="sub">
             The estimate uses your normal, unbuffed kill rate and remaining rest. It excludes future
-            quest rewards and detours. Enter your new XP after turn-ins.
+            quest rewards and detours. Game sync reads your updated XP after turn-ins.
           </p>
           <div class="actions">
             <button type="button" onclick="closeStats()">Cancel</button
@@ -304,9 +414,9 @@
           the bone pile if you are solo.
         </p>
         <p class="sub">
-          The addon follows your quest log in game. Enter XP and quest status separately on the website.
-          Guide registration and quest IDs were checked outside the game. In-game behavior is
-          unverified.
+          The addon follows your quest log in game. Connect HyjalProgress in Game sync to follow XP and
+          quest status on the website. Guide registration and quest IDs were checked outside the game.
+          In-game behavior is unverified.
         </p>
       </dialog>
 
@@ -360,7 +470,9 @@
     <script src="route-data.js"></script>
     <script src="xp.js"></script>
     <script src="hyjal-data.js?v=1"></script>
-    <script src="hyjal.js?v=1"></script>
-    <script src="app.js?v=hyjal1"></script>
+    <script src="game-data.js?v=1"></script>
+    <script src="game-sync.js?v=1"></script>
+    <script src="hyjal.js?v=game1"></script>
+    <script src="app.js?v=game1"></script>
   </body>
 </html>

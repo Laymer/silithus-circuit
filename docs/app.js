@@ -6,6 +6,8 @@ const STORAGE = "silithus-circuit.v1";
 function initialState() {
   return {
     version: 1,
+    gameAt: 0,
+    objectives: {},
     hStep: 1,
     hRate: 70000,
     hy: {},
@@ -75,6 +77,7 @@ function normalized(raw) {
   for (const { id } of HyjalData.quests) if (valid(raw.hy?.[id], 1, 4)) s.hy[id] = raw.hy[id];
   if (s.checks.bor) s.hy[8318] = 3;
   if (s.hy[8318] === 3) s.checks.bor = true;
+  GameData.restore(raw, s);
   return s;
 }
 function restore() {
@@ -120,6 +123,7 @@ function paint() {
   $("left").textContent = showNumber(est.remainingXP);
   $("time").textContent = duration(est.minutes);
   Hyjal.paint();
+  GameSync.paint();
 }
 function save() {
   try {
@@ -240,6 +244,7 @@ document.getElementById("loadFile").addEventListener("change", async (e) => {
 });
 function restart() {
   if (!confirm("Clear both routes on this device, checkmarks and XP and return to level 58?")) return;
+  GameSync.forget();
   st = initialState();
   closeStats();
   view("route");
@@ -644,5 +649,6 @@ async function openGuide() {
     return;
   }
   view(location.hash === "#hyjal" ? "hyjal" : "route");
+  GameSync.start("device");
 }
 openGuide().catch(() => view("route"));

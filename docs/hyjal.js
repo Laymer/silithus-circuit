@@ -70,7 +70,7 @@ const Hyjal = (() => {
         <div><small>Quests remaining</small><strong>${num(remaining)} XP</strong></div>
         <div><small>Other XP needed</small><strong>${num(Math.max(0, left - remaining))}</strong></div>
       </div>
-      <p>${left ? "Based on your last XP entry at " + num(st.hRate) + " XP/h." : "Level 60 reached."} <button class="hLink" onclick="openStats()">Update your XP bar</button> after turn-ins.</p>
+      <p>${left ? "Estimated at " + num(st.hRate) + " XP/h." : "Level 60 reached."} ${st.gameAt ? "XP from your last game update." : '<button class="hLink" onclick="GameSync.open()">Connect WoW</button> for automatic updates.'}</p>
       <details><summary>How the XP estimate works</summary>
       <p>All 41 Hyjal turn-ins total ${num(sum(route))} base XP. Travel quests are separate (${num(extra)} of 9,900 XP marked turned in). The checklist never changes your in-game XP entry.</p>
       <p>The last column subtracts available Hyjal rewards from your XP to 60. Skipped quests, including the follow-up to a skipped slime fight, are excluded. Mark any unavailable quests skipped. Your time estimate uses total XP per hour, including travel and kills. Adjust the starting assumption of 70,000 in Update status.</p></details>`;
@@ -116,7 +116,7 @@ const Hyjal = (() => {
     const blocked = q.id === 96322 && status(96255) === 4 && value < 3;
     return `<article class="hQuest state${value}" id="q${q.id}">
       <div class="hQuestTitle"><a href="https://www.wowhead.com/forever/quest=${q.id}" rel="noopener" target="_blank">${q.name}</a><strong>+${showNumber(q.xp)} XP</strong></div>
-      <p>${q.objective}</p>
+      <p>${q.objective}</p>${GameData.counts(st, q.id)}
       ${npc(q, "take", same ? "Pick up & turn in" : "Pick up")}
       ${same ? "" : npc(q, "give", "Turn in")}
       <div class="hSet"><span>${help ? `<b>${blocked ? "Blocked · slime skipped" : help}</b>` : "Quest status"}</span>
@@ -297,6 +297,11 @@ const Hyjal = (() => {
     });
   }
   return {
+    refresh() {
+      cards();
+      drawMap();
+      if ($("hTravel").open) travelCards();
+    },
     switchZone,
     display,
     paint,

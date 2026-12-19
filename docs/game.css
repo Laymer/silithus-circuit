@@ -1,0 +1,203 @@
+.gameStrip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -5px 0 16px;
+  padding: 8px 12px;
+  background: #251f15;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+}
+.inHyjal .gameStrip {
+  background: #10231f;
+}
+.gameStrip > div {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  min-width: 0;
+}
+.gameStrip strong {
+  color: var(--paper);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.gameStrip span#gameDetail {
+  font-size: 14px;
+  color: var(--sand);
+}
+.gameDot {
+  height: 9px;
+  width: 9px;
+  background: #a2aaab;
+  box-shadow: 0 0 0 4px #a2aaab19;
+  border-radius: 100%;
+  margin-left: 3px;
+  flex-shrink: 0;
+}
+.gameStrip[data-state="linked"] .gameDot,
+.gameStrip[data-state="received"] .gameDot {
+  background: var(--aqua);
+  box-shadow: 0 0 0 4px #85dfc318;
+}
+.gameStrip[data-state="warning"] .gameDot {
+  background: #ffa265;
+}
+#gameOpen {
+  font-size: 14px;
+  min-height: 36px;
+  padding: 5px 14px;
+  color: var(--aqua);
+  flex-shrink: 0;
+}
+#gameDialog {
+  width: min(580px, 95vw);
+  max-height: 92dvh;
+  background: var(--panel);
+  color: var(--paper);
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  overscroll-behavior: contain;
+  padding: 0 20px 20px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#gameDialog::backdrop {
+  background: #080f0ddd;
+}
+.gameHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  padding: 13px 0 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--hair);
+}
+.gameHeading h2 {
+  margin: 0;
+  font-size: 27px;
+}
+#closeGame {
+  font-size: 19px;
+  width: 38px;
+}
+.gameInfo,
+#gamePreview {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--hair);
+  background: #0002;
+  border-radius: 9px;
+}
+.gameInfo strong,
+#gameWho {
+  color: var(--aqua);
+}
+#gameMessage,
+#gameStats,
+.gameHint {
+  font-size: 14px;
+  color: var(--sand);
+}
+#gameDialog p {
+  margin: 9px 0 12px;
+}
+#gameDialog p.gameHint {
+  margin: 15px 0 6px;
+}
+#gameDialog details {
+  padding: 10px 12px;
+}
+#gameDialog ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+#gameDialog li {
+  margin-top: 12px;
+}
+#gameDialog code {
+  color: var(--aqua);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#gameDialog .gameDownload {
+  display: block;
+  width: fit-content;
+  margin: 10px 0 8px;
+  padding: 8px 12px;
+  background: var(--gold);
+  color: #15221f;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: 650;
+  text-decoration: none;
+}
+#gameControls,
+#gamePicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#gamePicker button,
+#gameControls button {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.gameCounts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 7px 0 11px;
+}
+.gameCounts span {
+  font-size: 14px;
+  padding: 4px 8px;
+  background: #0003;
+  border: 1px solid var(--hair);
+  color: var(--sand);
+  border-radius: 6px;
+}
+.gameCounts b {
+  color: var(--aqua);
+  font-variant-numeric: tabular-nums;
+  margin-left: 5px;
+}
+.gameTask {
+  margin-top: 10px;
+}
+@media (max-width: 850px) {
+  .gameStrip {
+    margin: -1px 0 10px;
+    padding: 7px 9px;
+    gap: 9px;
+  }
+  .gameStrip strong {
+    font-size: 14px;
+  }
+  .gameStrip span#gameDetail {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  #gameOpen {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  #gameDialog {
+    padding: 0 13px 14px;
+  }
+  #gameDialog .gameDownload {
+    font-size: 14px;
+    padding: 9px;
+  }
+  #gamePicker button,
+  #gameControls button {
+    font-size: 14px;
+    padding: 8px;
+  }
+}
