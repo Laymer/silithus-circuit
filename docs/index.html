@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#191711" />
+    <title>Silithus • Quest route to 60</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="title">
+          <h1>Silithus</h1>
+          <div class="sub">WoW Forever • Fury • 58–60</div>
+        </div>
+        <nav aria-label="Map views">
+          <button id="route" onclick="view('route')">Quest route</button
+          ><button id="hold" onclick="view('hold')">Cenarion Hold</button
+          ><button id="loop" onclick="view('loop')">Grind loops</button>
+        </nav>
+      </header>
+      <section id="progressBar" aria-label="Progress tracker">
+        <div class="xp">
+          <div class="row"><strong id="level"></strong><small id="levelAmount"></small></div>
+          <div
+            class="track"
+            role="progressbar"
+            aria-label="Current level"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <span id="blue"></span><span id="earned"></span>
+          </div>
+        </div>
+        <div class="stat"><strong id="stops"></strong><small>Stops done</small></div>
+        <div class="stat"><strong id="left"></strong><small>XP to 60</small></div>
+        <div class="stat"><strong id="time"></strong><small>Grind ETA</small></div>
+        <button id="edit" onclick="openStats()">Update status</button>
+      </section>
+      <div id="warn" role="status" hidden></div>
+      <dialog id="stats">
+        <form id="update">
+          <div class="row">
+            <h2>Update status</h2>
+            <button type="button" class="plain" aria-label="Close" onclick="closeStats()">✕</button>
+          </div>
+          <p class="hint">
+            Enter the values on your current XP bar. Completing a stop updates the route only.
+          </p>
+          <div class="inputs">
+            <label
+              >Level<select id="lvl">
+                <option>58</option>
+                <option>59</option>
+                <option>60</option>
+              </select></label
+            >
+            <label
+              >Current XP<input type="number" inputmode="numeric" id="amount" min="0" required
+            /></label>
+            <label
+              >Level %<input type="number" inputmode="decimal" id="pct" min="0" max="100" step="any"
+            /></label>
+          </div>
+          <div class="inputs two">
+            <label
+              >Rested XP left<input type="number" inputmode="numeric" id="rest" min="0" required
+            /></label>
+            <label
+              >Normal kill XP/h<input
+                type="number"
+                inputmode="numeric"
+                id="rate"
+                min="1"
+                max="10000000"
+                required
+            /></label>
+          </div>
+          <p class="sub">
+            Rested XP means the full blue section ahead of you, including the bonus. Set it to 0 once it
+            runs out.
+          </p>
+          <label class="food"
+            ><input id="fed" type="checkbox" /> Well Fed for the remaining grind (+5%)</label
+          >
+          <div id="preview"></div>
+          <p class="sub">
+            The estimate uses your normal, unbuffed kill rate and remaining rest. It excludes future
+            quest rewards and detours. Enter your new XP after turn-ins.
+          </p>
+          <div class="actions">
+            <button type="button" onclick="closeStats()">Cancel</button
+            ><button type="submit" class="go">Save status</button>
+          </div>
+        </form>
+        <div class="backup">
+          <h3>Move your progress</h3>
+          <p class="hint" id="localText">
+            Saved on this browser only. Export the file and import it on your other device.
+          </p>
+          <div class="actions">
+            <button onclick="downloadState()">Export</button
+            ><button onclick="document.getElementById('loadFile').click()">Import</button
+            ><button class="plain" onclick="restart()">Reset</button>
+          </div>
+          <input id="loadFile" type="file" accept=".json,application/json" hidden />
+          <p id="fileStatus" role="status" class="sub"></p>
+        </div>
+      </dialog>
+
+      <div class="grid">
+        <figure>
+          <div class="map" id="map"></div>
+          <figcaption id="key"></figcaption>
+        </figure>
+        <section id="detail">
+          <div id="steps"></div>
+          <div id="card" aria-live="polite"></div>
+          <div id="extra"></div>
+        </section>
+      </div>
+      <details>
+        <summary>How to follow this route</summary>
+        <p>
+          Choose a stop number to see its action and map pin. The diamond marks the location. Multiple
+          numbers at a pin indicate a return visit. Follow the teal arrows to Ortell, then the gold
+          arrows through the camps. Use your Hearthstone on the purple arc. If it is on cooldown, ride
+          back along the teal road.
+        </p>
+        <p>
+          The map gives travel directions and search areas. Adjust around hills, hostile camps and
+          patrolling enemies. Orange stops are optional. If contested, keep killing unclaimed cultists
+          at A or B and return for any missing Keeper before stop 11.
+        </p>
+        <p>
+          Each of the two text quests needs its own stack of 10. If you have only 10 at Ortell, use them
+          for True Believers and finish Bor’s quest when you return to grinding. If you have fewer, take
+          A Terrible Purpose after the Lexicon and continue. Avoid waiting on drops.
+        </p>
+        <p>
+          Your route, XP and quest checkmarks stay in this browser when local storage is available. Use
+          Export and Import under Update status to move your progress. Use pinch to zoom on small
+          screens.
+        </p>
+      </details>
+      <footer>
+        Unofficial fan guide. Map artwork © Blizzard Entertainment via wowhelm. Locations from
+        <a href="https://wowforever.gg/en/atlas/knowledge/npcs/twilight-avenger-n11880/"
+          >WoWForever.gg</a
+        >, <a href="https://azeroth.wiki/forever/quests/zone/silithus">Azeroth.wiki</a>,
+        <a href="https://wowcampfire.com/quests/the-twilight-lexicon-8279">WoW Campfire</a> and
+        <a href="https://www.wowhead.com/forever/quest=8304/dearest-natalia">Wowhead</a>. US PvP • WoW
+        Forever.
+      </footer>
+    </main>
+    <script src="route-data.js"></script>
+    <script src="xp.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
