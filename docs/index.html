@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="hyjal.css?v=1" />
     <link rel="stylesheet" href="game.css?v=1" />
+    <link rel="stylesheet" href="diagnostics.css?v=1" />
   </head>
   <body>
     <main>
@@ -51,8 +52,58 @@
           <strong id="gameStatus">Game sync</strong
           ><span id="gameDetail">Connect your PC to track quests and XP.</span>
         </div>
+        <button type="button" id="diagnosticsOpen" aria-haspopup="dialog" aria-controls="syncDiagnostics"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Diagnostics</button>
         <button type="button" id="gameOpen" onclick="GameSync.open()">Connect WoW</button>
       </section>
+      <dialog id="syncDiagnostics" aria-labelledby="diagnosticsTitle" aria-describedby="probeIntro">
+        <div class="diagHead">
+          <div><div class="meta">Game sync</div><h2 id="diagnosticsTitle">WoW diagnostics</h2></div>
+          <button class="plain" id="diagnosticsClose" aria-label="Close diagnostics" autofocus>✕</button>
+        </div>
+        <div class="diagBody">
+          <p id="probeIntro">Copy a command, paste it into WoW chat and press Enter. Wait until you’re in the world and out of combat.</p>
+          <section aria-labelledby="probeHeading">
+            <div class="diagRow">
+              <h3 id="probeHeading"><span>1</span>Check your character</h3>
+              <button class="go" id="copyProbe" data-command="characterProbe" aria-label="Copy character check">Copy</button>
+            </div>
+            <code class="diagCommand" id="characterProbe" tabindex="0">/run print(<wbr>UnitLevel("player"),<wbr>UnitXP("player"),<wbr>UnitXPMax("player"),<wbr>UnitFactionGroup("player"),<wbr>type(GetXPExhaustion))</code>
+            <p class="diagHint">This read-only check works without the addon. At level 59, expect these five values in order.</p>
+            <dl class="diagValues">
+              <div><dt>Level</dt><dd>59</dd></div>
+              <div><dt>Current XP</dt><dd>0–209,799</dd></div>
+              <div><dt>XP for level 59</dt><dd>209800</dd></div>
+              <div><dt>Faction</dt><dd>Alliance</dd></div>
+              <div><dt>Rested XP function</dt><dd>function</dd></div>
+            </dl>
+            <p class="diagHint"><b>function</b> means WoW can check rested XP. Zero rested XP is fine. If you see <b>nil</b> last, that function is missing.</p>
+          </section>
+          <section aria-labelledby="addonHeading">
+            <div class="diagRow">
+              <h3 id="addonHeading"><span>2</span>Check the addon</h3>
+              <button id="copyDebug" data-command="debugProbe" aria-label="Copy addon diagnostic">Copy</button>
+            </div>
+            <code class="diagCommand" id="debugProbe" tabindex="0">/hyjalsync debug</code>
+            <p class="diagHint">Version 1.0.1 shows the failed check or your sync status. <b>Forever US</b> is normal when the realm is blank.</p>
+            <div class="diagFix">
+              <strong>Still waiting for a level 58–60 character?</strong>
+              <p>Close WoW, replace the HyjalProgress folder in <code>_forever_\Interface\AddOns</code> and log back in. Keep your WTF folder.</p>
+              <a href="HyjalProgress.zip?v=1.0.1" download>↓ Get HyjalProgress 1.0.1</a>
+            </div>
+          </section>
+          <section aria-labelledby="liveHeading">
+            <div class="diagRow">
+              <h3 id="liveHeading"><span>3</span>Resume live sync</h3>
+              <button id="copyLive" data-command="liveProbe" aria-label="Copy live sync command">Copy</button>
+            </div>
+            <code class="diagCommand" id="liveProbe" tabindex="0">/hyjalsync live</code>
+            <p class="diagHint">This switches on live logging. Look for your level and XP, then “sent” or “queued”. Allow about 20 seconds for a queued update.</p>
+            <p class="diagHint">In Game sync on your PC, choose <b>General.log</b> and confirm your full character name. If connected, use <b>Check now</b>.</p>
+          </section>
+          <p class="diagPrivacy">For help, share only the diagnostic line. Keep your game log private.</p>
+        </div>
+        <div id="diagNotice" role="status" aria-live="polite"></div>
+      </dialog>
       <dialog id="gameDialog" aria-labelledby="gameDialogTitle">
         <div class="gameHeading">
           <h2 id="gameDialogTitle">Game sync</h2>
@@ -64,6 +115,7 @@
           <strong id="gameState">Connect your PC</strong>
           <div id="gameMessage"></div>
         </div>
+        <button id="diagnosticsHelp" type="button" aria-haspopup="dialog" aria-controls="syncDiagnostics"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Open diagnostics</button>
         <div id="gamePreview" hidden>
           <strong id="gameWho"></strong>
           <p id="gameStats"></p>
@@ -474,5 +526,6 @@
     <script src="game-sync.js?v=1"></script>
     <script src="hyjal.js?v=game1"></script>
     <script src="app.js?v=game1"></script>
+    <script src="diagnostics.js?v=1"></script>
   </body>
 </html>

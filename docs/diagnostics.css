@@ -1,0 +1,141 @@
+#diagnosticsOpen, #diagnosticsHelp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+#diagnosticsHelp {
+  margin-top: 12px;
+}
+#diagnosticsOpen svg, #diagnosticsHelp svg {
+  color: var(--gold);
+}
+#syncDiagnostics {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(458px, 100vw);
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: none;
+  border-left: 1px solid var(--hair);
+  background: var(--panel);
+  color: var(--paper);
+  box-shadow: -10px 0 48px #0005;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.45;
+  --pad: clamp(14px,4.5vw,24px);
+}
+#syncDiagnostics::backdrop { background: #060c0b9c; }
+body:has(#syncDiagnostics[open]) { overflow: hidden; }
+#syncDiagnostics .diagHead, #syncDiagnostics .diagRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+#syncDiagnostics .diagHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  padding: calc(env(safe-area-inset-top,0px) + 15px) var(--pad) 14px;
+  border-bottom: 1px solid var(--hair);
+}
+#syncDiagnostics .meta { font-size: 11px; letter-spacing: 1.7px; }
+#syncDiagnostics h2 { font-size: clamp(24px,6.6vw,29px); margin: 3px 0 0; }
+#diagnosticsClose {
+  font-size: 19px;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+}
+.diagBody { padding: 0 var(--pad) calc(env(safe-area-inset-bottom,0px) + 18px); }
+#syncDiagnostics p { margin: 10px 0; color: var(--sand); }
+#syncDiagnostics #probeIntro { margin: 16px 0; color: var(--paper); }
+#syncDiagnostics section { padding-bottom: 8px; }
+#syncDiagnostics section + section { border-top: 1px solid var(--hair); padding-top: 16px; }
+#syncDiagnostics h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: clamp(17px,4.9vw,21px);
+  margin: 0;
+}
+.diagRow h3 span {
+  flex: none;
+  width: 25px;
+  border-radius: 50%;
+  font: 600 14px/25px system-ui, sans-serif;
+  text-align: center;
+  color: var(--gold);
+  border: 1px solid #ffda8055;
+  background: #ffda800d;
+}
+.diagRow button { font-size: 14px; min-height: 36px; min-width: 76px; padding: 6px 9px; }
+.diagCommand {
+  display: block;
+  background: #0004;
+  color: var(--aqua);
+  font: 14px/1.53 ui-monospace, Consolas, monospace;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  margin-top: 9px;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.diagHint, .diagValues, .diagFix, .diagPrivacy { font-size: 14px; }
+.diagValues {
+  display: grid;
+  gap: 5px;
+  background: #0002;
+  border-radius: 8px;
+  padding: 10px 13px;
+  margin: 0;
+}
+.diagValues > div { display: flex; justify-content: space-between; gap: 6px; }
+.diagValues dd { margin: 0; font: 600 14px/1.45 ui-monospace, Consolas, monospace; color: var(--aqua); }
+.diagHint b, .diagFix strong { color: var(--paper); }
+.diagFix { border-left: 2px solid var(--gold); padding-left: 12px; margin: 15px 0 12px; }
+#syncDiagnostics .diagFix p { margin: 4px 0 6px; }
+.diagFix a { color: var(--gold); text-underline-offset: 3px; font-weight: 600; }
+.diagPrivacy { border-top: 1px solid var(--hair); padding-top: 14px; }
+#diagNotice:not(:empty) {
+  position: sticky;
+  bottom: 0;
+  background: var(--aqua);
+  color: #0c211d;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom,0px));
+}
+@media (max-width: 680px) {
+  .gameStrip {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    column-gap: 8px;
+    row-gap: 7px;
+  }
+  .gameStrip > div { grid-column: 2 / -1; }
+  #diagnosticsOpen { grid-column: 1 / 3; }
+  #diagnosticsOpen, #gameOpen { font-size: 13px; padding: 6px; min-height: 40px; }
+  #diagnosticsOpen svg { width: 16px; }
+  .diagRow button { min-height: 40px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #syncDiagnostics[open] { animation: showDiagnostics 160ms ease-out; }
+  @keyframes showDiagnostics { from { transform: translateX(100%); } to { transform: translateX(0); } }
+}
