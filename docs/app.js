@@ -545,4 +545,86 @@ function view(mode) {
       "</table>";
   }
 }
-view("route");
+// The public site stays device-only unless the player opens it from their
+// signed-in guide. Use a single pinned origin. Never send a save to a URL
+// supplied by a link, a subdomain or an arbitrary localStorage value.
+const PINNED_ORIGIN = "2765582442ceb975f0cff921ec9dbb3950294b4e176da834ad204d4d258739e3";
+const LINKED = "silithus-circuit.linked.v1";
+async function trustedOrigin(candidate) {
+  if (!candidate || !globalThis.crypto?.subtle) return false;
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(candidate));
+  return (
+    Array.from(new Uint8Array(bytes), (x) => x.toString(16).padStart(2, "0")).join("") === PINNED_ORIGIN
+  );
+}
+async function openGuide() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  let savedOrigin, prior;
+  try {
+    if (hash.has("local")) localStorage.removeItem(LINKED);
+    savedOrigin = localStorage.getItem(LINKED);
+    prior = localStorage.getItem(STORAGE);
+  } catch {}
+  const returnTo = hash.get("pair"),
+    req = hash.get("request");
+  if (req && /^[a-f0-9-]{36}$/i.test(req) && (await trustedOrigin(returnTo))) {
+    history.replaceState(null, "", location.pathname);
+    let current = null;
+    try {
+      if (prior) current = normalized(JSON.parse(prior));
+    } catch {}
+    // An uninitialized visit to the old site used to write an empty 58/0 save.
+    const realSave = current && JSON.stringify(current) !== JSON.stringify(initialState());
+    const panel = document.createElement("section");
+    const heading = document.createElement("h2"),
+      details = document.createElement("p");
+    heading.textContent = realSave ? "Connect your Silithus save" : "No progress on this browser";
+    details.textContent = realSave
+      ? "Level " +
+        current.level +
+        " · " +
+        showNumber(current.currentXP) +
+        " XP · stop " +
+        current.step +
+        ". Bring this save into your private guide. Your original stays on this device."
+      : "Try again in the browser you used to play, or return to your private guide.";
+    const send = document.createElement("button"),
+      cancel = document.createElement("button");
+    send.textContent = realSave ? "Connect this save" : "Back to private guide";
+    send.className = "go";
+    send.onclick = () => {
+      const reply = new URLSearchParams({ "silithus-return": req });
+      if (realSave) {
+        reply.set("progress", JSON.stringify(current));
+        try {
+          localStorage.setItem(LINKED, returnTo);
+        } catch {}
+      }
+      location.replace(returnTo + "/#" + reply);
+    };
+    cancel.textContent = "Keep using this browser only";
+    cancel.className = "plain";
+
+    cancel.onclick = () => {
+      try {
+        localStorage.removeItem(LINKED);
+      } catch {}
+      location.reload();
+    };
+    const note = document.createElement("p");
+    note.className = "sub";
+    note.textContent =
+      "Once connected, this bookmark opens the private guide. To unlink, open the GitHub Pages guide with #local.";
+    panel.id = "card";
+    panel.append(heading, details, send, cancel, note);
+    const main = document.querySelector("main");
+    main.replaceChildren(panel);
+    return;
+  }
+  if (await trustedOrigin(savedOrigin)) {
+    location.replace(savedOrigin + "/");
+    return;
+  }
+  view("route");
+}
+openGuide().catch(() => view("route"));
