@@ -1,10 +1,14 @@
 "use strict";
 // Device-only state, scoped to this project even on a shared GitHub Pages origin.
 const XP = window.SilithusXP;
+let currentView = "route";
 const STORAGE = "silithus-circuit.v1";
 function initialState() {
   return {
     version: 1,
+    hStep: 1,
+    hRate: 70000,
+    hy: {},
     step: 1,
     camp: 0,
     checks: {},
@@ -66,6 +70,11 @@ function normalized(raw) {
     "noggle",
   ])
     if (raw.checks?.[key] === true) s.checks[key] = true;
+  if (valid(raw.hStep, 1, HyjalData.stops.length)) s.hStep = raw.hStep;
+  if (valid(raw.hRate, 1, 10000000)) s.hRate = raw.hRate;
+  for (const { id } of HyjalData.quests) if (valid(raw.hy?.[id], 1, 4)) s.hy[id] = raw.hy[id];
+  if (s.checks.bor) s.hy[8318] = 3;
+  if (s.hy[8318] === 3) s.checks.bor = true;
   return s;
 }
 function restore() {
@@ -74,6 +83,7 @@ function restore() {
     if (saved) return normalized(JSON.parse(saved));
   } catch {}
   const s = initialState();
+  if (location.hash === "#hyjal") s.level = 59;
   // Optional start values apply once, without overriding an existing save.
   const seed = new URLSearchParams(location.hash.slice(1)).get("start") || window.SILITHUS_START;
   if (seed) {
@@ -109,6 +119,7 @@ function paint() {
   $("stops").textContent = Object.values(st.done).filter(Boolean).length + " / 13";
   $("left").textContent = showNumber(est.remainingXP);
   $("time").textContent = duration(est.minutes);
+  Hyjal.paint();
 }
 function save() {
   try {
@@ -149,6 +160,7 @@ function openStats() {
   $("amount").value = st.currentXP;
   $("rest").value = st.restedProgress;
   $("rate").value = st.rate;
+  $("questRate").value = st.hRate;
   $("fed").checked = st.wellFed;
   $("fileStatus").textContent = "";
   sync("amount");
@@ -160,6 +172,7 @@ function profile() {
     currentXP: Number($("amount").value),
     restedProgress: Number($("rest").value),
     rate: Number($("rate").value),
+    hRate: Number($("questRate").value),
     wellFed: $("fed").checked,
   };
 }
@@ -177,6 +190,7 @@ function sync(field) {
   if (["amount", "lvl"].includes(field))
     $("pct").value = req ? Number(((100 * Number($("amount").value)) / req).toFixed(2)) : 100;
   const est = XP.estimate(profile());
+  if (currentView === "hyjal") est.minutes = (60 * est.remainingXP) / (profile().hRate || st.hRate);
   $("preview").textContent = showNumber(est.remainingXP) + " XP to go · " + duration(est.minutes);
 }
 document.getElementById("update").addEventListener("input", (e) => sync(e.target.id));
@@ -217,7 +231,7 @@ document.getElementById("loadFile").addEventListener("change", async (e) => {
       return;
     st = imported;
     closeStats();
-    view("route");
+    view(currentView);
   } catch {
     $("fileStatus").textContent = "Choose a valid Silithus progress JSON file.";
   } finally {
@@ -225,7 +239,7 @@ document.getElementById("loadFile").addEventListener("change", async (e) => {
   }
 });
 function restart() {
-  if (!confirm("Clear this device’s route, checkmarks and XP and return to level 58?")) return;
+  if (!confirm("Clear both routes on this device, checkmarks and XP and return to level 58?")) return;
   st = initialState();
   closeStats();
   view("route");
@@ -258,7 +272,7 @@ const tick = (id, task, sub = "", col = "var(--paper)") =>
   (st.checks[id] ? "checked" : "") +
   " onchange=\"st.checks['" +
   id +
-  '\']=this.checked;save()"><div><strong style="color:' +
+  '\']=this.checked;Hyjal.linkBor();save()"><div><strong style="color:' +
   col +
   '">' +
   task +
@@ -319,7 +333,9 @@ function camp(n) {
   view("loop");
 }
 function view(mode) {
+  currentView = mode;
   save();
+  if (Hyjal.display(mode)) return;
   for (const id of ["route", "hold", "loop"]) {
     $(id).classList.toggle("on", id === mode);
     $(id).setAttribute("aria-pressed", mode === id);
@@ -586,6 +602,8 @@ async function openGuide() {
         showNumber(current.currentXP) +
         " XP · stop " +
         current.step +
+        ", Hyjal waypoint " +
+        current.hStep +
         ". Bring this save into your private guide. Your original stays on this device."
       : "Try again in the browser you used to play, or return to your private guide.";
     const send = document.createElement("button"),
@@ -621,10 +639,10 @@ async function openGuide() {
     main.replaceChildren(panel);
     return;
   }
-  if (await trustedOrigin(savedOrigin)) {
-    location.replace(savedOrigin + "/");
+  if (!new URLSearchParams(location.search).has("local") && (await trustedOrigin(savedOrigin))) {
+    location.replace(savedOrigin + "/" + (location.hash === "#hyjal" ? "#hyjal" : ""));
     return;
   }
-  view("route");
+  view(location.hash === "#hyjal" ? "hyjal" : "route");
 }
 openGuide().catch(() => view("route"));

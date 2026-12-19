@@ -6,18 +6,24 @@
     <meta name="theme-color" content="#191711" />
     <title>Silithus • Quest route to 60</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="hyjal.css?v=1" />
   </head>
   <body>
     <main>
       <header>
         <div class="title">
-          <h1>Silithus</h1>
-          <div class="sub">WoW Forever • Fury • 58–60</div>
+          <h1 id="zoneTitle">Silithus</h1>
+          <div class="sub" id="zoneSub">WoW Forever • Fury • 58–60</div>
         </div>
         <nav aria-label="Map views">
           <button id="route" onclick="view('route')">Quest route</button
           ><button id="hold" onclick="view('hold')">Cenarion Hold</button
           ><button id="loop" onclick="view('loop')">Grind loops</button>
+          <button id="hSwitch" onclick="Hyjal.switchZone()">Mount Hyjal ↗</button>
+          <button id="hDirections" hidden onclick="Hyjal.travel()">Getting there</button>
+          <button id="hRXP" hidden onclick="document.getElementById('hAddon').showModal()">
+            RestedXP
+          </button>
         </nav>
       </header>
       <section id="progressBar" aria-label="Progress tracker">
@@ -33,9 +39,9 @@
             <span id="blue"></span><span id="earned"></span>
           </div>
         </div>
-        <div class="stat"><strong id="stops"></strong><small>Stops done</small></div>
+        <div class="stat"><strong id="stops"></strong><small id="stopsLabel">Stops done</small></div>
         <div class="stat"><strong id="left"></strong><small>XP to 60</small></div>
-        <div class="stat"><strong id="time"></strong><small>Grind ETA</small></div>
+        <div class="stat"><strong id="time"></strong><small id="etaLabel">Grind ETA</small></div>
         <button id="edit" onclick="openStats()">Update status</button>
       </section>
       <div id="warn" role="status" hidden></div>
@@ -67,7 +73,18 @@
             <label
               >Rested XP left<input type="number" inputmode="numeric" id="rest" min="0" required
             /></label>
-            <label
+            <label id="questPace" hidden
+              >Overall XP/h<input
+                id="questRate"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="10000000"
+                value="70000"
+                required
+                disabled
+            /></label>
+            <label id="killPace"
               >Normal kill XP/h<input
                 type="number"
                 inputmode="numeric"
@@ -81,11 +98,15 @@
             Rested XP means the full blue section ahead of you, including the bonus. Set it to 0 once it
             runs out.
           </p>
-          <label class="food"
+          <label class="food" id="foodToggle"
             ><input id="fed" type="checkbox" /> Well Fed for the remaining grind (+5%)</label
           >
           <div id="preview"></div>
-          <p class="sub">
+          <p id="questNote" class="sub" hidden>
+            Use your actual XP bar after turn-ins. The route ETA divides XP left by your overall hourly
+            pace, including quests, combat and travel. The initial 70,000 XP/h is a planning assumption.
+          </p>
+          <p id="grindNote" class="sub">
             The estimate uses your normal, unbuffed kill rate and remaining rest. It excludes future
             quest rewards and detours. Enter your new XP after turn-ins.
           </p>
@@ -109,53 +130,237 @@
         </div>
       </dialog>
 
-      <div class="grid">
-        <figure>
-          <div class="map" id="map"></div>
-          <figcaption id="key"></figcaption>
-        </figure>
-        <section id="detail">
-          <div id="steps"></div>
-          <div id="card" aria-live="polite"></div>
-          <div id="extra"></div>
-        </section>
+      <section id="hyGuide" aria-label="Mount Hyjal circuit" hidden>
+        <div id="hStarter" hidden>
+          <span>Just reached level 59? Keep your checklists and start with an empty XP bar.</span
+          ><button onclick="Hyjal.start()">Start level 59</button>
+        </div>
+        <div class="hLayout">
+          <div class="hAtlas">
+            <div class="hFrame">
+              <div id="hViewport" role="group" aria-label="Mount Hyjal route map">
+                <div id="hWorld">
+                  <img
+                    id="hArt"
+                    alt="Mount Hyjal, north up. Enter at the eastern tunnel and travel west through the foothills."
+                    width="1002"
+                    height="668"
+                    draggable="false"
+                  />
+                  <div id="hOverlay"></div>
+                </div>
+                <div id="hTools">
+                  <button onclick="Hyjal.zoom(1)" id="hPlus" aria-label="Zoom in">+</button>
+                  <button onclick="Hyjal.zoom(-1)" id="hMinus" aria-label="Zoom out">−</button>
+                  <button onclick="Hyjal.fit()" aria-label="Show entire map" id="hFit">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 9 V3 H9 M15 3 H21 V9 M21 15 V21 H15 M9 21 H3 V15" />
+                    </svg>
+                  </button>
+                </div>
+                <div id="hSpot" hidden></div>
+              </div>
+              <div class="hLegend">
+                <span><i></i>Current</span><span><i></i>Route</span><span><i></i>Done</span
+                ><span>Lines show order only</span>
+              </div>
+            </div>
+            <div id="hLedger"></div>
+          </div>
+          <div class="hLog">
+            <div id="hPanel"></div>
+            <div class="hTabs" aria-label="Quest filter">
+              <button id="hLocal" onclick="Hyjal.filter('local')">This stop</button>
+              <button id="hActive" onclick="Hyjal.filter('active')">In progress</button>
+              <button id="hAll" onclick="Hyjal.filter('all')">All 41</button>
+            </div>
+            <div id="hCards"></div>
+            <div id="hContinue"></div>
+          </div>
+        </div>
+        <footer>
+          Alliance • WoW Forever • US PvP. Quest XP is listed base XP before bonuses. Map art © Blizzard
+          Entertainment via <a href="https://wowhelm.com/forever/map/2482">WowHelm</a>.
+          <a href="https://azeroth.wiki/forever/quests/zone/mount-hyjal">Quest reference</a> ·
+          <a href="https://github.com/csdworks/atis-hyjal-56-60-guide">Community route</a>
+        </footer>
+      </section>
+      <dialog id="hTravel" class="hDialog" aria-labelledby="hTravelTitle">
+        <div class="row">
+          <h2 id="hTravelTitle">Getting to Hyjal</h2>
+          <button
+            class="plain"
+            aria-label="Close travel guide"
+            onclick="this.closest('dialog').close()"
+          >
+            ✕
+          </button>
+        </div>
+        <p>
+          Repair at Cenarion Hold. Turn in completed quests, then fly with Cloud Skydancer at
+          <b>50.6, 34.4</b> to Everlook. If you lack the flight, ride from Talonbranch Glade through the
+          Timbermaw tunnel east into Winterspring.
+        </p>
+        <div id="hBor"></div>
+        <h3>Everlook to Darkwhisper Gorge</h3>
+        <div class="hWinter">
+          <img
+            id="hWinterArt"
+            width="1002"
+            height="668"
+            alt="Winterspring route from Everlook south to Darkwhisper Gorge, then west to the Hyjal tunnel."
+          />
+          <svg viewBox="0 0 1002 668" aria-hidden="true">
+            <path
+              d="M610 253 L611 454 596 488 511 558"
+              stroke="#1b222a"
+              stroke-width="11"
+              fill="none"
+            />
+            <path
+              d="M610 253 L611 454 596 488 511 558"
+              stroke="#ffe182"
+              stroke-width="6"
+              stroke-dasharray="11 6"
+              fill="none"
+            />
+            <g fill="#ffdb75" stroke="#142631" stroke-width="5">
+              <circle cx="610" cy="253" r="13" />
+              <circle cx="611" cy="454" r="10" />
+              <circle cx="596" cy="488" r="10" />
+              <circle cx="511" cy="558" r="13" />
+            </g>
+            <g
+              fill="#fffbeb"
+              font-size="32"
+              font-weight="700"
+              stroke="#132325"
+              stroke-width="9"
+              paint-order="stroke"
+            >
+              <text x="637" y="263">Everlook</text>
+              <text x="568" y="473" text-anchor="end">Darkwhisper</text>
+              <text x="480" y="567" text-anchor="end">Hyjal tunnel</text>
+            </g>
+          </svg>
+        </div>
+        <p>
+          Learn Maethrya’s flight at <b>62.2, 36.6</b>. Evie offers three potions for the crossing. Skip
+          her errand if you have a safe escort.
+        </p>
+        <div id="hEvie"></div>
+        <p>
+          Ride south via <b>61, 68</b> to <b>59.5, 73</b>. Drink a potion before the elites. It reduces
+          detection in Winterspring for 10 minutes. Stay out of melee range. Head west through the
+          tunnel at <b>51, 83.5</b> to enter Hyjal at <b>86.7, 74.3</b>.
+        </p>
+        <button
+          class="go"
+          onclick="
+            this.closest('dialog').close();
+            Hyjal.go(1);
+          "
+        >
+          Open waypoint 1
+        </button>
+      </dialog>
+      <dialog id="hAddon" class="hDialog" aria-labelledby="hAddonTitle">
+        <div class="row">
+          <h2 id="hAddonTitle">RestedXP guide</h2>
+          <button class="plain" aria-label="Close addon guide" onclick="this.closest('dialog').close()">
+            ✕
+          </button>
+        </div>
+        <p>
+          Follow the circuit in WoW Forever with an independent Alliance addon. Six linked chapters
+          cover travel and all 15 stops.
+        </p>
+        <a class="hDownload" href="HyjalCircuit59.zip" download>↓ Download HyjalCircuit59.zip</a>
+        <ol>
+          <li>
+            Close the game. Install a Forever-compatible version of
+            <a href="https://github.com/RestedXP/RXPGuides">RestedXP Guides</a>.
+          </li>
+          <li>
+            Extract the folder beside RXPGuides. Check for this path without an extra nested
+            folder.<code>_forever_\Interface\AddOns\HyjalCircuit59\HyjalCircuit59.toc</code>
+          </li>
+          <li>
+            Enable both addons at character selection. In RestedXP, open <b>Silithus Circuit</b>. Choose
+            <b>00 Travel to Hyjal</b> from Cenarion Hold or <b>01 Tainted Foothills</b> at the eastern
+            entrance.
+          </li>
+        </ol>
+        <p>
+          Check off unavailable or optional steps in RestedXP. Disable automatic quest acceptance before
+          the bone pile if you are solo.
+        </p>
+        <p class="sub">
+          The addon follows your quest log in game. Enter XP and quest status separately on the website.
+          Guide registration and quest IDs were checked outside the game. In-game behavior is
+          unverified.
+        </p>
+      </dialog>
+
+      <div id="silithusGuide">
+        <div class="grid">
+          <figure>
+            <div class="map" id="map"></div>
+            <figcaption id="key"></figcaption>
+          </figure>
+          <section id="detail">
+            <div id="steps"></div>
+            <div id="card" aria-live="polite"></div>
+            <div id="extra"></div>
+          </section>
+        </div>
+        <details>
+          <summary>How to follow this route</summary>
+          <p>
+            Choose a stop number to see its action and map pin. The diamond marks the location. Multiple
+            numbers at a pin indicate a return visit. Follow the teal arrows to Ortell, then the gold
+            arrows through the camps. Use your Hearthstone on the purple arc. If it is on cooldown, ride
+            back along the teal road.
+          </p>
+          <p>
+            The map gives travel directions and search areas. Adjust around hills, hostile camps and
+            patrolling enemies. Orange stops are optional. If contested, keep killing unclaimed cultists
+            at A or B and return for any missing Keeper before stop 11.
+          </p>
+          <p>
+            Each of the two text quests needs its own stack of 10. If you have only 10 at Ortell, use
+            them for True Believers and finish Bor’s quest when you return to grinding. If you have
+            fewer, take A Terrible Purpose after the Lexicon and continue. Avoid waiting on drops.
+          </p>
+          <p>
+            Your route, XP and quest checkmarks stay in this browser when local storage is available.
+            Use Export and Import under Update status to move your progress. Use pinch to zoom on small
+            screens.
+          </p>
+        </details>
+        <footer>
+          Unofficial fan guide. Map artwork © Blizzard Entertainment via wowhelm. Locations from
+          <a href="https://wowforever.gg/en/atlas/knowledge/npcs/twilight-avenger-n11880/"
+            >WoWForever.gg</a
+          >, <a href="https://azeroth.wiki/forever/quests/zone/silithus">Azeroth.wiki</a>,
+          <a href="https://wowcampfire.com/quests/the-twilight-lexicon-8279">WoW Campfire</a> and
+          <a href="https://www.wowhead.com/forever/quest=8304/dearest-natalia">Wowhead</a>. US PvP • WoW
+          Forever.
+        </footer>
       </div>
-      <details>
-        <summary>How to follow this route</summary>
-        <p>
-          Choose a stop number to see its action and map pin. The diamond marks the location. Multiple
-          numbers at a pin indicate a return visit. Follow the teal arrows to Ortell, then the gold
-          arrows through the camps. Use your Hearthstone on the purple arc. If it is on cooldown, ride
-          back along the teal road.
-        </p>
-        <p>
-          The map gives travel directions and search areas. Adjust around hills, hostile camps and
-          patrolling enemies. Orange stops are optional. If contested, keep killing unclaimed cultists
-          at A or B and return for any missing Keeper before stop 11.
-        </p>
-        <p>
-          Each of the two text quests needs its own stack of 10. If you have only 10 at Ortell, use them
-          for True Believers and finish Bor’s quest when you return to grinding. If you have fewer, take
-          A Terrible Purpose after the Lexicon and continue. Avoid waiting on drops.
-        </p>
-        <p>
-          Your route, XP and quest checkmarks stay in this browser when local storage is available. Use
-          Export and Import under Update status to move your progress. Use pinch to zoom on small
-          screens.
-        </p>
-      </details>
-      <footer>
-        Unofficial fan guide. Map artwork © Blizzard Entertainment via wowhelm. Locations from
-        <a href="https://wowforever.gg/en/atlas/knowledge/npcs/twilight-avenger-n11880/"
-          >WoWForever.gg</a
-        >, <a href="https://azeroth.wiki/forever/quests/zone/silithus">Azeroth.wiki</a>,
-        <a href="https://wowcampfire.com/quests/the-twilight-lexicon-8279">WoW Campfire</a> and
-        <a href="https://www.wowhead.com/forever/quest=8304/dearest-natalia">Wowhead</a>. US PvP • WoW
-        Forever.
-      </footer>
     </main>
     <script src="route-data.js"></script>
     <script src="xp.js"></script>
-    <script src="app.js"></script>
+    <script src="hyjal-data.js?v=1"></script>
+    <script src="hyjal.js?v=1"></script>
+    <script src="app.js?v=hyjal1"></script>
   </body>
 </html>

@@ -1,0 +1,749 @@
+[hidden] {
+  display: none !important;
+}
+#hSwitch {
+  color: var(--aqua);
+  border-color: #688576;
+}
+.inHyjal {
+  --paper: #f8f2df;
+  --gold: #ffda80;
+  --sand: #b3c9c2;
+  --aqua: #85dfc3;
+  --hair: #37534b;
+  --panel: #172c27;
+  background: radial-gradient(ellipse at 38% 0%, #1a3932, transparent 58%), #0a1615;
+}
+.inHyjal main {
+  width: min(1360px, 94%);
+  padding-top: 12px;
+}
+.inHyjal header {
+  border: 0;
+  padding: 4px 0 0;
+  margin-bottom: 16px;
+}
+.inHyjal .title {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 13px;
+  align-items: center;
+}
+.inHyjal .title:before {
+  content: "";
+  display: block;
+  width: 52px;
+  height: 56px;
+  grid-row: 1/3;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 58'%3E%3Cpath d='M27 1 51 15V43L27 57 3 43V15Z' stroke='%23d1b571' fill='%231a3632' stroke-width='2'/%3E%3Cpath d='M8 39 20 21 24 27 31 14 46 39 30 25 31 31 27 28 20 39 19 29Z' fill='%23f8db95'/%3E%3Cpath d='M14 42h26L27 51Z' fill='%2385dfc3'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+.inHyjal h1 {
+  font-size: clamp(29px, 3vw, 42px);
+  letter-spacing: -0.7px;
+}
+.inHyjal .title .sub {
+  font-size: 14px;
+  color: var(--aqua);
+  letter-spacing: 0.25px;
+  max-width: none;
+  text-align: left;
+}
+.inHyjal button:not(.go, .plain, .hPin, .hNpc, .hLink, .hJump, .hCoord) {
+  background: #1b332f;
+  border-color: #446258;
+}
+.inHyjal nav button {
+  border-radius: 8px;
+  font-size: 14px;
+}
+.inHyjal #hRXP,
+.inHyjal #edit {
+  color: var(--gold);
+  border-color: #9c895c;
+}
+.inHyjal #progressBar {
+  background: linear-gradient(100deg, #203e37, #112724);
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+.inHyjal .track {
+  background: #0b211e;
+}
+.inHyjal #stats,
+.hDialog {
+  background: #132826;
+  color: var(--paper);
+  border: 1px solid #48675e;
+}
+.inHyjal select,
+.inHyjal .inputs input {
+  background: #0d211d;
+  border-color: #48675e;
+}
+.inHyjal a {
+  color: var(--aqua);
+}
+#hStarter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border: 1px solid #78673e;
+  border-radius: 9px;
+  font-size: 14px;
+}
+#hStarter button {
+  font-size: 14px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.hLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(365px, 1fr);
+  align-items: start;
+  gap: clamp(16px, 2vw, 28px);
+}
+.hAtlas {
+  position: sticky;
+  top: 10px;
+  min-width: 0;
+}
+.hFrame,
+#hPanel,
+.hQuest,
+#hLedger {
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #142925;
+}
+.hFrame {
+  border-color: #76694c;
+  box-shadow: 0 8px 36px #0002;
+}
+#hViewport {
+  aspect-ratio: 3/2;
+  position: relative;
+  overflow: hidden;
+  background: #463820;
+  isolation: isolate;
+  scroll-margin-top: 8px;
+}
+#hViewport[data-zoom="true"] {
+  touch-action: none;
+  cursor: grab;
+}
+#hViewport[data-zoom="true"]:active {
+  cursor: grabbing;
+}
+#hWorld,
+#hOverlay,
+#hArt,
+#hOverlay svg,
+.hWinter svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  transform-origin: top left;
+}
+#hWorld {
+  --inv: 1;
+}
+#hArt {
+  pointer-events: none;
+}
+#hOverlay svg {
+  pointer-events: none;
+}
+.hPin {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(var(--inv));
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  width: clamp(26px, 2.4vw, 36px);
+  aspect-ratio: 1;
+  min-height: 0;
+  color: #fff9de;
+  background: #122d2a;
+  border: 2px solid #ffe4a6;
+  box-shadow:
+    0 1px 5px #000c,
+    0 0 0 1px #39270b;
+  line-height: 1;
+  font-size: clamp(13px, 1.2vw, 17px);
+  font-weight: 750;
+}
+.hPin:hover,
+.hPin:focus-visible {
+  color: #fff;
+  border-color: #fff;
+  z-index: 2;
+  box-shadow: 0 0 0 3px #152b2a;
+}
+.hPin.hDone,
+.hLegend span:nth-child(3) i {
+  background: #83dfbd;
+  color: #10271d;
+  border-color: #eaffef;
+}
+.hPin[aria-pressed="true"],
+.hLegend span:first-child i {
+  background: var(--gold);
+  color: #1c211c;
+  border-color: #fff4c9;
+}
+.hPin[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px #2c2313,
+    0 0 0 5px #ffcf61,
+    0 1px 18px 7px #ffe09caa;
+  z-index: 1;
+}
+.hTarget {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%) scale(var(--inv)) rotate(45deg);
+  background: #8ff9ee;
+  border: 3px solid #122a26;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px #1a312d;
+}
+#hTools {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: grid;
+  gap: 4px;
+  border-radius: 10px;
+  z-index: 5;
+}
+#hTools button {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  font-size: 24px;
+  min-height: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  box-shadow: 0 2px 6px #0004;
+}
+#hTools button:disabled {
+  opacity: 0.68;
+}
+#hSpot {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 78px);
+  font-size: 14px;
+  padding: 5px 6px 5px 11px;
+  background: #0d2421f5;
+  color: #adf9e3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  z-index: 6;
+}
+#hSpot button {
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: 20px;
+}
+.hLegend {
+  padding: 10px 14px;
+  display: flex;
+  gap: 14px;
+  color: var(--sand);
+  font-size: 13px;
+  align-items: center;
+}
+.hLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hLegend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid #ffdf97;
+}
+.hLegend span:last-child {
+  margin-left: auto;
+}
+#hLedger {
+  margin-top: 14px;
+  padding: 14px 16px;
+}
+.hTotals {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.hTotals strong,
+.hTotals small {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.hTotals strong {
+  font-size: 18px;
+  margin-top: 3px;
+}
+.hTotals small {
+  color: var(--sand);
+  font-size: 13px;
+}
+.hTotals div:first-child strong {
+  color: var(--aqua);
+}
+.hTotals div:last-child strong {
+  color: var(--gold);
+}
+#hLedger p,
+#hLedger details {
+  font-size: 14px;
+  color: var(--sand);
+  margin: 10px 0 0;
+}
+#hLedger details {
+  border: 0;
+  border-top: 1px solid var(--hair);
+  padding: 10px 0 0;
+  border-radius: 0;
+}
+.hLink,
+.hJump,
+.hCoord {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--aqua);
+  font-size: inherit;
+  min-height: 0;
+}
+.hLink {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.hLog {
+  min-width: 0;
+}
+#hPanel {
+  padding: 15px 18px;
+  scroll-margin-top: 10px;
+  background: linear-gradient(140deg, #1c3730, #162b27);
+}
+.hNav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--hair);
+}
+.hNav > button {
+  flex: none;
+  padding: 6px 13px;
+  font-size: 15px;
+}
+.hNav select {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  width: 1px;
+  font-weight: 600;
+}
+#hPanel h2 {
+  margin: 0;
+  font-size: clamp(24px, 2.1vw, 30px);
+}
+#hPanel p {
+  margin: 9px 0 1px;
+  color: #e3eae1;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.hCoord {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  min-height: 36px;
+}
+.hLocations {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.hLocations button {
+  font-size: 13px;
+  color: var(--aqua);
+  min-height: 34px;
+  padding: 5px 9px;
+}
+.hTabs {
+  display: flex;
+  margin: 14px 0 10px;
+  gap: 6px;
+}
+.hTabs button {
+  flex: auto;
+  font-size: 14px;
+  padding: 6px 5px;
+  min-height: 40px;
+}
+.inHyjal .hTabs button[aria-pressed="true"] {
+  background: #284e42;
+  color: #acffe0;
+  border-color: #75ceac;
+}
+.hQuest {
+  padding: 14px 17px;
+  margin-bottom: 10px;
+}
+.hQuestTitle {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  align-items: baseline;
+}
+.hQuestTitle a {
+  font-size: 18px;
+  color: var(--paper);
+  font-weight: 650;
+  text-decoration: none;
+}
+.hQuestTitle a:hover {
+  text-decoration: underline;
+}
+.hQuestTitle strong {
+  color: var(--gold);
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.hQuest p {
+  color: #d6e3db;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 6px 0 10px;
+}
+.hNpc {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  width: 100%;
+  text-align: left;
+  align-items: baseline;
+  gap: 8px;
+  border: 0;
+  border-top: 1px solid #305048;
+  background: none;
+  color: var(--sand);
+  padding: 9px 0;
+  min-height: 38px;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+.hNpc b {
+  color: var(--paper);
+  font-weight: 500;
+}
+.hNpc em {
+  font-variant-numeric: tabular-nums;
+  font-style: normal;
+  color: var(--aqua);
+  white-space: nowrap;
+}
+button.hNpc em:before {
+  content: "⌖ ";
+}
+button.hNpc:hover em {
+  text-decoration: underline;
+}
+.hSet {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--sand);
+  padding-top: 6px;
+}
+.hSet b {
+  color: var(--apricot);
+}
+.hSet select {
+  width: auto;
+  margin: 0;
+  height: 40px;
+  font-size: 16px;
+  min-width: 130px;
+}
+.state3 {
+  border-color: #64a98c;
+}
+.state3 select,
+.state3 .hQuestTitle a {
+  color: var(--aqua);
+}
+.state4 {
+  background: #14201f;
+}
+.state4 .hQuestTitle a {
+  text-decoration: line-through;
+  color: var(--sand);
+}
+.hDivider,
+.hJump {
+  font-size: 13px;
+  letter-spacing: 1px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 16px 0 9px;
+  color: var(--aqua);
+}
+.hEmpty {
+  color: var(--sand);
+}
+#hContinue {
+  display: flex;
+  justify-content: flex-end;
+}
+.hDialog {
+  width: min(610px, 95vw);
+  max-height: 92dvh;
+  border-radius: 14px;
+  padding: 19px 22px;
+  overscroll-behavior: contain;
+}
+.hDialog::backdrop {
+  background: #041211d9;
+}
+.hDialog > .row {
+  position: sticky;
+  top: -19px;
+  margin: -19px -5px 0;
+  z-index: 2;
+  background: #132826;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--hair);
+}
+.hDialog h2 {
+  font-size: 27px;
+  margin: 0;
+}
+.hDialog li {
+  margin: 12px 0;
+}
+.hDialog code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: var(--aqua);
+  padding: 10px 0;
+}
+.hDialog ol {
+  padding-left: 22px;
+}
+.hDialog .hDownload {
+  display: inline-block;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  background: var(--gold);
+  color: #10251c;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.hWinter {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.hWinter img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.inHyjal footer {
+  color: var(--sand);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 22px 0 6px;
+}
+@media (min-width: 851px) and (max-height: 780px) {
+  .hAtlas {
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 850px) {
+  .inHyjal main {
+    padding-top: 6px;
+  }
+  .hLayout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hAtlas {
+    display: contents;
+  }
+  .hLog,
+  .hFrame,
+  #hLedger {
+    width: 100%;
+  }
+  #hLedger {
+    order: 3;
+    margin-top: 0;
+  }
+  .inHyjal header {
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+  .inHyjal .title:before {
+    width: 42px;
+    height: 45px;
+  }
+  .inHyjal h1 {
+    font-size: 28px;
+  }
+  .inHyjal .title .sub {
+    font-size: 12px;
+  }
+  .inHyjal #progressBar {
+    margin-bottom: 10px;
+  }
+  .inHyjal nav button {
+    font-size: 14px;
+  }
+  .hLegend {
+    font-size: 12px;
+    gap: 9px;
+    padding: 8px;
+  }
+  .hLegend span {
+    gap: 4px;
+  }
+  .hLegend i {
+    width: 9px;
+    height: 9px;
+  }
+  #hPanel,
+  .hQuest {
+    padding: 12px 13px;
+  }
+  #hPanel p {
+    font-size: 15px;
+  }
+  .hNav {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  #hTools {
+    top: 7px;
+    right: 7px;
+    gap: 3px;
+  }
+  #hTools button {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+  .hPin {
+    width: clamp(22px, 6.6vw, 32px);
+    font-size: clamp(12px, 3.35vw, 15px);
+    border-width: 1.5px;
+  }
+  .hPin[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px #2c2313,
+      0 0 0 4px #ffcf61;
+  }
+  .hTotals strong {
+    font-size: 15px;
+  }
+  .hTotals small {
+    font-size: 12px;
+  }
+  .hDialog {
+    padding: 16px 14px;
+  }
+  .hTabs button {
+    font-size: 13px;
+  }
+  #hSpot {
+    top: 7px;
+    left: 7px;
+    max-width: calc(100% - 54px);
+    font-size: 12px;
+  }
+  .hNpc {
+    font-size: 13px;
+  }
+  .hCoord {
+    font-size: 13px;
+  }
+  .hDialog h2 {
+    font-size: 23px;
+  }
+}
+@media (max-width: 460px) {
+  body:not(.inHyjal) nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .hLegend {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .hLegend span:last-child {
+    max-width: 85px;
+    text-align: right;
+  }
+  .hNav > button {
+    padding: 5px 11px;
+  }
+}
+@media (max-width: 359px) {
+  .hLegend span:last-child {
+    max-width: 74px;
+    text-align: right;
+  }
+  .inHyjal nav button {
+    font-size: 12px;
+  }
+  .hCoord {
+    font-size: 12px;
+  }
+  .hNav > button {
+    padding: 5px 8px;
+  }
+  .hNav select {
+    font-size: 14px;
+  }
+  .hQuestTitle a {
+    font-size: 16px;
+  }
+  .hQuestTitle strong {
+    font-size: 12px;
+  }
+}
